@@ -3,6 +3,8 @@ from langchain_openai import ChatOpenAI
 from langchain_core.messages import SystemMessage, HumanMessage
 
 
+
+
 # --------- LLM に問い合わせる関数 ---------
 def ask_llm(user_input: str, expert_type: str) -> str:
 
