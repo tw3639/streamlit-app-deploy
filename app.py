@@ -2,13 +2,15 @@ import streamlit as st
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import SystemMessage, HumanMessage
 
-
-
+# ------------------------------
+# Secrets から API キーを取得
+# ------------------------------
+api_key = st.secrets["OPENAI_API_KEY"]
 
 # --------- LLM に問い合わせる関数 ---------
 def ask_llm(user_input: str, expert_type: str) -> str:
 
-    # 専門家に応じて system メッセージを切り替える
+    # 専門家に応じて system メッセージを作成
     if expert_type == "プログラミングの専門家":
         system_prompt = (
             "あなたは熟練したソフトウェアエンジニアです。"
@@ -22,21 +24,27 @@ def ask_llm(user_input: str, expert_type: str) -> str:
     else:
         system_prompt = "あなたは役立つアシスタントです。"
 
-    llm = ChatOpenAI(model_name="gpt-4o-mini", temperature=0)
+    # ChatOpenAI を初期化
+    llm = ChatOpenAI(model_name="gpt-4o-mini", openai_api_key=api_key, temperature=0)
 
+    # SystemMessage と HumanMessage を使う
     messages = [
         SystemMessage(content=system_prompt),
-        HumanMessage(content=user_input),
+        HumanMessage(content=user_input)
     ]
 
-    result = llm(messages)
-    return result.content
+    # generate でメッセージを渡す
+    response = llm.generate([messages])
 
+    # 最初の生成テキストを取得
+    answer = response.generations[0][0].text
+
+    return answer
 
 # --------- Streamlit UI ---------
 st.title("専門家に質問できる LLM アプリ（LangChain + Streamlit）")
 
-# ラジオボタン（2択に変更）
+# ラジオボタン（専門家選択）
 expert = st.radio(
     "専門家を選んでください",
     ["プログラミングの専門家", "旅行プランナー"]
@@ -53,3 +61,5 @@ if st.button("送信"):
         answer = ask_llm(user_text, expert)
         st.subheader("回答")
         st.write(answer)
+
+
